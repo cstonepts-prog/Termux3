@@ -1,0 +1,30 @@
+name: CodeCommand Waitress 3.0.2 Artifact
+
+on:
+  push:
+    branches:
+      - codecommand-waitress-302-build-28082026
+
+permissions:
+  contents: read
+
+jobs:
+  build-wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download exact Waitress wheel
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          python -m pip download --disable-pip-version-check --no-deps --only-binary=:all: --dest out 'waitress==3.0.2'
+          test -f out/waitress-3.0.2-py3-none-any.whl
+          printf '%s  %s\n' 'c56d67fd6e87c2ee598b76abdd4e96cfad1f24cacdea5078d382b1f9d7b5ed2e' 'out/waitress-3.0.2-py3-none-any.whl' | sha256sum -c -
+          sha256sum out/waitress-3.0.2-py3-none-any.whl > out/SHA256SUMS.txt
+      - name: Upload verified wheel
+        uses: actions/upload-artifact@v4
+        with:
+          name: waitress-3.0.2-verified-wheel
+          path: out/
+          if-no-files-found: error
+          retention-days: 1
